@@ -1,0 +1,52 @@
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 1140 252"
+  width="1140"
+  height="252"
+  aria-hidden="true"
+  focusable="false"
+  class="expertise-drawing"
+>
+  <path class="paper" d="M285 44h570v164H285zM902 60h179v146H902z" />
+  <g class="guide">
+    <path d="M10 44h1120M10 208h1120M10 126h1120M285 26v201M570 26v201M855 26v201" />
+    <path d="M143 44v164m284-164v164m286-164v164m284-164v164M10 79h1120M10 171h1120" stroke-dasharray="1 5" />
+  </g>
+  <g class="construction">
+    <path d="M31 151h31c34 0 34-69 76-69 39 0 39 78 82 78 30 0 40-25 63-25" />
+    <rect x="349" y="64" width="162" height="124" rx="6" />
+    <rect x="359" y="73" width="144" height="106" rx="3" />
+    <path d="M390 102h79v49h-79zM390 140h79M397 176h16m34 0h16" />
+    <path d="M675 107 646 178m103-71 29 71m-119-20a77 77 0 0 0 106 0m-114 17a87 87 0 0 0 122 0M712 44v43" />
+    <path d="M902 65h179v141H902V65m0 39h179m-179 38h179m-179 38h179M937 65v141m37-141v141m36-141v141m36-141v141" />
+  </g>
+  <path
+    d="M17 126h43c36 0 41-63 78-63s40 87 83 87c31 0 46-24 78-24h91v-24h79v49h-79v-25h217l53-24h104l55 24h119V89h73v53h35v-38h35v54h41"
+    pathLength="1"
+    class="connection"
+    data-story-path
+  />
+  <g class="nodes">
+    <circle cx="17" cy="126" r="4" />
+    <circle cx="390" cy="126" r="4" />
+    <circle cx="607" cy="126" r="4" />
+    <circle cx="819" cy="126" r="4" />
+    <circle cx="1122" cy="158" r="4" />
+  </g>
+</svg>
+
+<style>
+  .expertise-drawing { width: 100%; height: auto; }
+  .paper { fill: #2d312b; }
+  .guide, .construction, .connection { fill: none; }
+  .guide { stroke: #64685d; stroke-width: .75; }
+  .construction { stroke: #a5a295; stroke-width: .95; }
+  .connection { stroke: var(--brass-light); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .nodes { fill: var(--charcoal); stroke: var(--brass-light); stroke-width: 1.45; }
+
+  @media (max-width: 38rem) {
+    .construction { stroke-width: 1.3; }
+    .connection { stroke-width: 3.25; }
+    .nodes { stroke-width: 2; }
+  }
+</style>

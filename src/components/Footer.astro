@@ -1,0 +1,17 @@
+---
+import { business, navigation } from '../data/business';
+---
+<footer class="site-footer">
+  <div class="container">
+    <div class="site-footer__grid">
+      <div>
+        <a class="wordmark" href="/">{business.name}</a>
+        <p>{business.city} · Since {business.founded}</p>
+      </div>
+      <nav aria-label="Footer">
+        {navigation.map(({ label, href }) => <a href={href}>{label}</a>)}
+      </nav>
+    </div>
+    <p class="site-footer__copyright">© {new Date().getUTCFullYear()} {business.name}</p>
+  </div>
+</footer>

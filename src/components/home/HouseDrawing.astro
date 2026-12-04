@@ -1,0 +1,62 @@
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 580 560"
+  width="580"
+  height="560"
+  aria-hidden="true"
+  focusable="false"
+  class="house-drawing"
+>
+  <!-- Flat planes give depth to the elevation and the overlapping room grid. -->
+  <path class="grid-fill" d="M104 248H525V460H104Z" />
+  <path class="roof-fill" d="M118 281 281 118 444 281V408H118Z" />
+  <path class="window-fill" d="M193 223 281 135 369 223V408H193Z" />
+  <path class="paper-fill" d="M242 332h78v76h-78zM342 286h51v54h-51z" />
+  <g class="draft" fill="none">
+    <path d="M68 93H530M68 144H530M68 196H530M68 248H530M68 301H530M68 354H530M68 407H530M68 460H530M68 511H530" />
+    <path d="M104 70v453M156 70v453M208 70v453M260 70v453M312 70v453M364 70v453M416 70v453M468 70v453M520 70v453" />
+    <path d="m67 492 425-425m-267 446L530 208M64 354l314-314" stroke-dasharray="3 5" />
+    <circle cx="280" cy="282" r="169" />
+  </g>
+  <g class="projection" fill="none">
+    <path d="M75 437h475M92 408h458M92 307h454M112 279h434M280 104v346" />
+    <path d="M93 321 280 134l188 187M156 289l124-124 124 124v119M183 261v147M219 263h127M219 270h127M219 278h127M219 286h127" />
+    <path d="M105 462h417m-417-5v10m417-10v10M130 488h363m-363-4v8m363-8v8M496 122v287m-5-287h10m-10 287h10" />
+    <path d="M103 507v8m-4-4h8m413-4v8m-4-4h8M100 88v10m-5-5h10m414-5v10m-5-5h10" />
+  </g>
+  <g class="elevation" fill="none">
+    <path d="M104 296 280 120l176 176M117 301v107h326V301m-309-20v127m292-127v127" />
+    <path d="M242 408v-76h78v76m-70 0v-67h62v67m-31-67v67m-43-76h86M342 286h51v54h-51zM350 294h35v38h-35zM367 294v38m-17-19h35" />
+    <path d="M117 416h326m-326 8h326M444 248h77v160m-77-53h77m-52-107v160m-25-107h77m-18-53v160" />
+  </g>
+  <path
+    class="connection"
+    d="M44 408h91V287L280 142l148 148v118h41V301h51v53h-17v54h38"
+    fill="none"
+  />
+  <g class="nodes">
+    <circle cx="44" cy="408" r="4" />
+    <circle cx="280" cy="142" r="3.75" />
+    <circle cx="469" cy="408" r="3.75" />
+    <circle cx="541" cy="408" r="4" />
+  </g>
+</svg>
+
+<style>
+  .house-drawing {
+    width: 100%;
+    height: auto;
+    color: var(--charcoal);
+  }
+
+  .grid-fill { fill: #efebde; }
+  .roof-fill { fill: #e6decc; }
+  .window-fill { fill: #eee6d5; }
+  .paper-fill { fill: var(--ivory); }
+
+  .draft { stroke: #c7b89d; stroke-width: .75; opacity: .55; }
+  .projection { stroke: #948570; stroke-width: .75; opacity: .65; }
+  .elevation { stroke: #6c6557; stroke-width: 1; }
+  .connection { stroke: var(--brass); stroke-width: 2.3; stroke-linejoin: round; }
+  .nodes { fill: var(--ivory); stroke: var(--brass); stroke-width: 1.6; }
+</style>

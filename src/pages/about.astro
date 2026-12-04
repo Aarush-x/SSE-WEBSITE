@@ -1,0 +1,108 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { business } from '../data/business';
+---
+<Layout
+  title="Our Story"
+  description="V.P. Rajendra Pandian founded Sri Sai Electricals in Chennai in 1999. Explore the story behind its retail and wholesale electrical supply business."
+>
+  <section class="section-space story-opening" data-motion-section data-motion-hero>
+    <div class="container story-opening__grid">
+      <div class="story-opening__copy">
+        <p class="eyebrow">Our story</p>
+        <h1 data-motion-heading>Rooted in <em>{business.city}.</em></h1>
+        <p class="story-opening__lead" data-motion-item>{business.founder} founded {business.name} in {business.city} in {business.founded}. Today we supply electrical goods, electronics and household appliances through retail and wholesale.</p>
+      </div>
+      <div class="year-print" aria-hidden="true">
+        <svg viewBox="0 0 620 365" focusable="false">
+          <path class="year-print__plane" d="M125 52H528V306H125z"/>
+          <path class="year-print__grid" d="M84 42V315m97-273v273m97-273v273m97-273v273m97-273v273m97-273v273M54 88h544M54 180h544M54 272h544"/>
+          <path class="year-print__trace" d="M24 292h165v27h323V78h83"/>
+          <circle class="year-print__join" cx="24" cy="292" r="3"/>
+          <circle class="year-print__join" cx="595" cy="78" r="3"/>
+        </svg>
+        <span>{business.founded}</span>
+      </div>
+    </div>
+  </section>
+  <section class="section-space story-reading" data-motion-section>
+    <div class="container">
+      <div class="story-reading__grid">
+        <h2 class="section-heading" data-motion-heading>Start with <em>the space.</em></h2>
+        <p data-motion-item>A home, a commercial project and a trade order each raise different questions. We help people choose electrical products based on where they’ll be used and what the project requires.</p>
+      </div>
+    </div>
+  </section>
+  <section class="surface-dark section-space story-last" data-motion-section>
+    <div class="container story-last__grid">
+      <h2 class="section-heading" data-motion-heading>What are you <em>working on?</em></h2>
+      <div data-motion-item>
+        <p>Tell us what you’re sourcing for your home, project or business.</p>
+        <div class="story-last__links">
+          <a class="button" href="/contact/">Discuss your project</a>
+          <a class="text-link" href="/expertise/">Explore our expertise</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .story-opening { padding-block: clamp(3.75rem, 7vw, 7rem); }
+  .story-opening__grid, .story-reading__grid, .story-last__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 1.5rem clamp(2rem, 6vw, 6rem);
+  }
+  .story-opening__grid { align-items: center; }
+  .story-opening .eyebrow { color: var(--brass-text); }
+  h1 {
+    margin-block: .9rem 1.3rem;
+    font-size: clamp(3.4rem, 7.4vw, 7rem);
+    max-width: 10ch;
+  }
+  h1 em, h2 em { font-weight: inherit; }
+  .story-opening__lead, .story-reading p, .story-last p {
+    max-width: 42ch;
+    color: var(--muted);
+  }
+  .year-print {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 620 / 365;
+  }
+  .year-print svg { position: absolute; width: 100%; }
+  .year-print__plane { fill: var(--sand); }
+  .year-print__grid, .year-print__trace {
+    fill: none;
+    vector-effect: non-scaling-stroke;
+  }
+  .year-print__grid { stroke: var(--stone); stroke-width: .75; }
+  .year-print__trace { stroke: var(--brass); stroke-width: 1.3; }
+  .year-print__join { fill: var(--brass); }
+  .year-print span {
+    position: relative;
+    font: 400 clamp(6.75rem, 16vw, 15rem)/.85 var(--font-display);
+    font-variant-numeric: lining-nums proportional-nums;
+    letter-spacing: -.035em;
+  }
+  .story-reading { padding-top: 0; }
+  .story-reading__grid {
+    align-items: end;
+    border-top: 1px solid var(--rule);
+    padding-top: clamp(2rem, 5vw, 5.25rem);
+  }
+  .story-last__grid { align-items: end; }
+  .story-last__links {
+    display: flex;
+    gap: .35rem 1.5rem;
+    flex-wrap: wrap;
+    margin-top: 1.25rem;
+  }
+  @media (max-width: 47rem) {
+    .story-opening__grid, .story-reading__grid, .story-last__grid { grid-template-columns: 1fr; }
+    .year-print { max-width: 34rem; width: 100%; }
+    .year-print span { font-size: clamp(6.75rem, 25vw, 12rem); }
+  }
+</style>

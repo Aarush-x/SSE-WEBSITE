@@ -1,0 +1,12 @@
+# yaml-language-server: $schema=https://render.com/schema/render.yaml.json
+services:
+  - type: web
+    name: sri-sai-electricals
+    runtime: static
+    branch: main
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    autoDeployTrigger: 'off'
+    envVars:
+      - key: ASTRO_TELEMETRY_DISABLED
+        value: '1'

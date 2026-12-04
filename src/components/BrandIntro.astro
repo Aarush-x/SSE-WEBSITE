@@ -1,0 +1,103 @@
+---
+import { business } from '../data/business';
+---
+
+<div class="brand-intro" data-brand-intro hidden>
+  <div class="brand-intro__stage" data-intro-stage aria-hidden="true">
+    <div class="brand-intro__mask">
+      <p data-intro-line="homes">Powering homes.</p>
+    </div>
+    <div class="brand-intro__mask">
+      <p data-intro-line="families">Trusted by <em>families.</em></p>
+    </div>
+    <div class="brand-intro__signature">
+      <div class="brand-intro__mask">
+        <p data-intro-line="name">{business.name}.</p>
+      </div>
+      <div class="brand-intro__detail">
+        <span class="brand-intro__rule" data-intro-rule></span>
+        <span class="eyebrow" data-intro-date>Since {business.founded}</span>
+      </div>
+    </div>
+  </div>
+  <button class="brand-intro__skip" type="button" data-intro-skip>Skip intro</button>
+</div>
+
+<style>
+  .brand-intro {
+    position: fixed;
+    z-index: 60;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 1.25rem;
+    color: var(--charcoal);
+    background: var(--ivory);
+    animation: intro-fail-open 5.45s step-end forwards;
+  }
+
+  .brand-intro[hidden] { display: none; }
+
+  .brand-intro__stage {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    font: 400 clamp(2.4rem, 9.8vw, 7.5rem)/.97 var(--font-display);
+    letter-spacing: -.036em;
+    text-align: center;
+  }
+
+  .brand-intro__mask, .brand-intro__signature { grid-area: 1 / 1; }
+
+  .brand-intro__mask { overflow: clip; }
+
+  .brand-intro__mask p { padding-block: .08em .14em; }
+
+  .brand-intro__signature { position: relative; }
+
+  .brand-intro__detail {
+    position: absolute;
+    inset-block-start: 100%;
+    inset-inline: 0;
+    display: grid;
+    justify-items: center;
+    gap: .72rem;
+    padding-block-start: .1rem;
+    color: var(--brass-text);
+    font-family: var(--font-body);
+  }
+
+  .brand-intro__rule {
+    width: clamp(2rem, 11vw, 6.25rem);
+    height: 1px;
+    background: var(--brass);
+  }
+
+  .brand-intro__skip {
+    position: absolute;
+    inset-block-start: max(1rem, env(safe-area-inset-top));
+    inset-inline-end: max(var(--gutter), env(safe-area-inset-right));
+    min-height: 2.875rem;
+    padding-inline: .4rem;
+    border: 0;
+    background: transparent;
+    color: var(--charcoal);
+    cursor: pointer;
+    font-size: .875rem;
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-color: var(--brass-text);
+    text-underline-offset: .3em;
+  }
+
+  .brand-intro__skip:hover { text-decoration-thickness: 2px; }
+  .brand-intro__skip:focus-visible { opacity: 1 !important; }
+
+  @keyframes intro-fail-open {
+    to { visibility: hidden; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .brand-intro { display: none; }
+  }
+</style>

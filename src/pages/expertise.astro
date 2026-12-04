@@ -1,0 +1,91 @@
+---
+import Layout from '../layouts/Layout.astro';
+import EditorialRows from '../components/interior/EditorialRows.astro';
+import ProjectInvitation from '../components/interior/ProjectInvitation.astro';
+
+const categories = [
+  { label: 'Wiring and protection', detail: 'Wires, cables, MCBs, distribution boards and panels for residential and commercial electrical requirements.' },
+  { label: 'Switches and fittings', detail: 'Switches, sockets and fittings for the points people use every day.' },
+  { label: 'Lighting and fans', detail: 'LED lighting and fans to suit the rooms, uses and requirements of a space.' },
+  { label: 'Home and kitchen', detail: 'Household appliances, kitchen appliances, electronics and accessories.' },
+  { label: 'Smart homes and security', detail: 'Smart home automation solutions and CCTV for connected control and monitoring.' },
+  { label: 'Power backup', detail: 'Backup power and batteries as part of an electrical supply requirement.' },
+];
+---
+<Layout
+  title="Electrical Expertise"
+  description="Explore wiring, switchgear, switches, lighting, fans, appliances and smart home solutions from Sri Sai Electricals in Chennai."
+>
+  <section class="section-space expertise-opening" data-motion-section data-motion-hero>
+    <div class="container expertise-opening__grid">
+      <div>
+        <p class="eyebrow">Expertise</p>
+        <h1 data-motion-heading>Electrical supply for the way <em>spaces are used.</em></h1>
+        <p class="expertise-lead" data-motion-item>We help homeowners and project buyers choose electrical goods for the space and the people who will use it.</p>
+      </div>
+      <svg class="light-print" viewBox="0 0 500 320" aria-hidden="true" focusable="false">
+        <path class="light-print__plane" d="M184 87h214l68 195H79z"/>
+        <g class="light-print__guides">
+          <path d="M27 283h447M109 39v264m75-264v264m75-264v264m75-264v264m75-264v264M27 193h447M27 103h447"/>
+          <path d="M291 54v249" stroke-dasharray="3 5"/>
+        </g>
+        <path class="light-print__structure" d="M66 112h171q54 0 54 54v12m-59 34a59 59 0 0 1 118 0z"/>
+        <path class="light-print__trace" d="M25 112h205q61 0 61 60v17m0 34v57h189"/>
+        <path class="light-print__rays" d="m228 225-33 37m64-32-13 32m78-32 13 32m17-37 33 37"/>
+        <circle class="light-print__join" cx="25" cy="112" r="3.25"/>
+        <circle class="light-print__join" cx="480" cy="280" r="3.25"/>
+      </svg>
+    </div>
+  </section>
+  <section class="section-space expertise-categories" data-motion-section>
+    <div class="container expertise-categories__grid">
+      <h2 class="section-heading" data-motion-heading>What we supply</h2>
+      <EditorialRows rows={categories} />
+    </div>
+  </section>
+  <ProjectInvitation
+    heading="Start with what the space needs."
+    description="Bring your product list or the requirements you’re working from. We can help with product selection and supply for homes and projects."
+  />
+</Layout>
+
+<style>
+  .expertise-opening { padding-block: clamp(3.75rem, 7.5vw, 7rem); }
+  .expertise-opening__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr);
+    gap: 1.5rem clamp(1.5rem, 6vw, 5.5rem);
+    align-items: center;
+  }
+  .eyebrow { color: var(--brass-text); }
+  h1 {
+    margin-block: .95rem 1.25rem;
+    font-size: clamp(3.4rem, 7.25vw, 7rem);
+    max-width: 13.4ch;
+  }
+  h1 em { font-weight: inherit; }
+  .expertise-lead { max-width: 43ch; color: var(--muted); }
+  .light-print { width: 100%; max-width: 35rem; justify-self: end; }
+  .light-print__plane { fill: var(--sand); }
+  .light-print__guides, .light-print__structure, .light-print__trace, .light-print__rays { fill: none; }
+  .light-print__guides { stroke: var(--stone); stroke-width: .75; }
+  .light-print__structure { stroke: var(--ink-muted); stroke-width: 1.2; }
+  .light-print__trace { stroke: var(--brass); stroke-width: 1.55; }
+  .light-print__rays { stroke: var(--brass); stroke-width: .95; }
+  .light-print__join { fill: var(--brass); }
+  .expertise-categories { padding-top: 0; }
+  .expertise-categories__grid {
+    display: grid;
+    grid-template-columns: minmax(0, .6fr) minmax(0, 1.4fr);
+    gap: 1.5rem clamp(1.5rem, 6vw, 5.5rem);
+  }
+  .expertise-categories h2 { font-size: clamp(2.9rem, 5vw, 5rem); max-width: 9ch; }
+  @media (max-width: 48rem) {
+    .expertise-categories__grid { grid-template-columns: 1fr; }
+    .expertise-categories h2 { max-width: none; }
+  }
+  @media (max-width: 43rem) {
+    .expertise-opening__grid { grid-template-columns: 1fr; }
+    .light-print { justify-self: start; max-width: 29rem; }
+  }
+</style>

@@ -1,0 +1,89 @@
+---
+import Layout from '../layouts/Layout.astro';
+import EditorialRows from '../components/interior/EditorialRows.astro';
+import ProjectInvitation from '../components/interior/ProjectInvitation.astro';
+
+const audiences = [
+  { label: 'Builders', detail: 'Use your room or unit schedule to group wiring, protection and fittings across a project.' },
+  { label: 'Electrical contractors', detail: 'Start with the types and quantities of cables, switchgear and lighting on your product list.' },
+  { label: 'Architects and interior designers', detail: 'Compare lighting, switches, fans and smart home options around room use and finishes.' },
+  { label: 'Commercial buyers', detail: 'Identify which areas need lighting, electrical goods or appliances and what each area is used for.' },
+  { label: 'Wholesale traders', detail: 'Outline the electrical product categories and quantities you plan to source for trade.' },
+];
+---
+<Layout
+  title="Business & Wholesale Supply"
+  description="Discuss product selection and bulk electrical supply for builders, contractors, commercial buyers and wholesale traders."
+>
+  <section class="section-space surface-dark business-opening" data-motion-section data-motion-hero>
+    <div class="container business-opening__grid">
+      <div>
+        <p class="eyebrow">For business</p>
+        <h1 data-motion-heading>Project and <em>trade supply.</em></h1>
+        <p class="business-lead" data-motion-item>We help project teams, commercial buyers and wholesale traders choose and source electrical goods in volume.</p>
+        <a class="button" href="/contact/" data-motion-item>Discuss your project</a>
+      </div>
+      <svg class="business-print" viewBox="0 0 560 370" aria-hidden="true" focusable="false">
+        <path class="business-print__plane" d="m62 225 266-153 156 90-266 153z"/>
+        <path class="business-print__grid" d="m18 223 302-174 221 127-302 174zm48 28L367 77M113 278 414 104M161 305 462 131M209 332 510 158M70 193l221 127M122 163l221 127M174 133l221 127M226 103l221 127M278 73l221 127"/>
+        <g class="business-print__frames">
+          <path d="M167 250V137l108-62 116 67v113M275 75v113M167 137l116 67 108-62M283 204v113"/>
+          <path d="M218 220V108l109-63 116 67v113M327 45v113M218 108l116 67 109-63M334 175v112"/>
+        </g>
+        <path class="business-print__trace" d="m41 291 126-73v-81l108-62v113l59 34v-47l109-63v99l77 43"/>
+        <circle class="business-print__join" cx="41" cy="291" r="3.5"/>
+        <circle class="business-print__join" cx="520" cy="254" r="3.5"/>
+      </svg>
+    </div>
+  </section>
+  <section class="section-space business-audiences" data-motion-section>
+    <div class="container business-audiences__grid">
+      <h2 class="section-heading" data-motion-heading>What the job calls for.</h2>
+      <EditorialRows rows={audiences} />
+    </div>
+  </section>
+  <ProjectInvitation
+    heading="Bring the requirements together."
+    description="For a bulk enquiry, share the product list, quantities and target dates you have. We can work through product selection and coordinate supply around those requirements."
+  />
+</Layout>
+
+<style>
+  .business-opening { padding-block: clamp(3.65rem, 7.5vw, 7rem); }
+  .business-opening__grid {
+    display: grid;
+    grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr);
+    gap: 1.55rem clamp(1.5rem, 6vw, 5.5rem);
+    align-items: center;
+  }
+  .business-opening .eyebrow { color: var(--brass-light); }
+  h1 {
+    margin-block: .95rem 1.25rem;
+    max-width: 11ch;
+    font-size: clamp(3.75rem, 7.6vw, 7.25rem);
+  }
+  h1 em { display: block; }
+  .business-lead { max-width: 42ch; color: var(--muted); }
+  .business-opening .button { margin-top: 1.4rem; }
+  .business-print { width: 100%; max-width: 40rem; justify-self: end; }
+  .business-print__plane { fill: #30332c; }
+  .business-print__grid, .business-print__frames, .business-print__trace { fill: none; }
+  .business-print__grid { stroke: #66685c; stroke-width: .75; }
+  .business-print__frames { stroke: var(--stone); stroke-width: .9; }
+  .business-print__trace { stroke: var(--brass-light); stroke-width: 1.65; }
+  .business-print__join { fill: var(--brass-light); }
+  .business-audiences__grid {
+    display: grid;
+    grid-template-columns: minmax(0, .64fr) minmax(0, 1.36fr);
+    gap: 1.5rem clamp(1.5rem, 6vw, 5.5rem);
+  }
+  .business-audiences h2 { font-size: clamp(2.9rem, 5vw, 5.2rem); max-width: 9ch; }
+  @media (max-width: 48rem) {
+    .business-audiences__grid { grid-template-columns: 1fr; }
+    .business-audiences h2 { max-width: none; }
+  }
+  @media (max-width: 43rem) {
+    .business-opening__grid { grid-template-columns: 1fr; }
+    .business-print { justify-self: start; max-width: 29rem; }
+  }
+</style>

@@ -1,0 +1,58 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+<Layout
+  title="Page Not Found"
+  description="Return to the Sri Sai Electricals homepage or explore electrical expertise and business supply."
+  noindex
+>
+  <section class="section-space missing" data-motion-section data-motion-hero>
+    <div class="container missing__grid">
+      <div>
+        <h1 data-motion-heading>This page couldn’t be found.</h1>
+        <p data-motion-item>You can return home or explore our electrical supply and project expertise.</p>
+        <div class="missing__links" data-motion-item>
+          <a class="button" href="/">Back to home</a>
+          <a class="text-link" href="/expertise/">Explore our expertise</a>
+        </div>
+      </div>
+      <svg class="missing__mark" viewBox="0 0 500 275" aria-hidden="true" focusable="false">
+        <path class="missing__guide" d="M35 71h436M35 128h436M35 185h436M35 242h436M83 52v208m57-208v208m57-208v208m57-208v208m57-208v208m57-208v208m57-208v208"/>
+        <path class="missing__trace" d="M25 185h115v-57h114v57h56m40-57h75V71h50"/>
+        <circle class="missing__point" cx="310" cy="185" r="3.5"/>
+        <circle class="missing__point" cx="350" cy="128" r="3.5"/>
+      </svg>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .missing { min-height: 60vh; }
+  .missing__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.13fr) minmax(0, .87fr);
+    gap: 1.5rem clamp(1.6rem, 6vw, 6rem);
+    align-items: center;
+  }
+  h1 {
+    max-width: 12ch;
+    font-size: clamp(3.75rem, 7.5vw, 7.25rem);
+    margin-bottom: 1.25rem;
+  }
+  p { max-width: 38ch; color: var(--muted); }
+  .missing__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .25rem 1.4rem;
+    margin-top: 1.35rem;
+  }
+  .missing__mark { width: 100%; }
+  .missing__guide, .missing__trace { fill: none; }
+  .missing__guide { stroke: var(--stone); stroke-width: .8; }
+  .missing__trace { stroke: var(--brass); stroke-width: 1.55; }
+  .missing__point { fill: var(--brass); }
+  @media (max-width: 46rem) {
+    .missing__grid { grid-template-columns: 1fr; }
+    .missing__mark { max-width: 25rem; }
+  }
+</style>

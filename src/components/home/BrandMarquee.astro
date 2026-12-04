@@ -1,0 +1,171 @@
+---
+import { brands } from '../../data/brands';
+---
+
+<section class="brand-band" data-brand-marquee data-motion-section aria-labelledby="brands-title">
+  <div class="container brand-band__header">
+    <p class="eyebrow">Brands we work with</p>
+    <h2 id="brands-title" data-motion-heading>Quality begins with <em>what we choose.</em></h2>
+    <button type="button" class="brand-band__toggle" data-marquee-toggle aria-controls="brand-portfolio-rail" hidden>
+      <span class="brand-band__toggle-icon" aria-hidden="true"></span>
+      <span data-marquee-label>Pause</span>
+      <span class="brand-band__sr">brand marquee</span>
+    </button>
+  </div>
+
+  <div id="brand-portfolio-rail" class="container brand-band__viewport" data-marquee-viewport tabindex="0" role="group" aria-label="Brand portfolio">
+    <div class="brand-band__track" data-marquee-track>
+      <ul class="brand-band__list" data-marquee-list role="list">
+        {brands.map(({ name, logo }, index) => (
+          <li class="brand-band__tile">
+            {logo
+              ? <img src={logo} alt={name} width="124" height="42" decoding="async" loading={index < 8 ? 'eager' : 'lazy'} fetchpriority="low" />
+              : <span>{name}</span>}
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { startMarquee } from '../../motion/marquee';
+
+  startMarquee();
+</script>
+
+<style>
+  .brand-band {
+    --tile-height: clamp(4rem, 6.3vw, 5.35rem);
+    --tile-gap: clamp(.5rem, 1vw, .85rem);
+    padding-block: clamp(2.75rem, 5.15vw, 4.75rem);
+    border-top: 1px solid var(--rule);
+  }
+
+  .brand-band__header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: 'label label' 'title control';
+    align-items: center;
+    gap: .35rem 1.5rem;
+    margin-block-end: clamp(1.25rem, 2.6vw, 2rem);
+  }
+
+  .brand-band .eyebrow {
+    grid-area: label;
+    color: var(--brass-text);
+  }
+
+  .brand-band h2 {
+    grid-area: title;
+    font-size: clamp(2.4rem, 4.6vw, 4.65rem);
+    text-wrap: balance;
+  }
+
+  .brand-band__toggle {
+    display: inline-flex;
+    grid-area: control;
+    align-items: center;
+    gap: .55rem;
+    min-height: 44px;
+    margin-inline-start: -.3rem;
+    padding-inline: .3rem;
+    border: 0;
+    background: transparent;
+    color: var(--charcoal);
+    cursor: pointer;
+    font-size: .875rem;
+    font-weight: 700;
+  }
+
+  .brand-band__toggle:hover [data-marquee-label] {
+    text-decoration: underline;
+    text-decoration-color: var(--brass-text);
+  }
+
+  .brand-band__toggle-icon {
+    width: 11px;
+    height: 12px;
+    border-inline: 2px solid currentColor;
+    color: var(--brass-text);
+  }
+
+  .brand-band[data-marquee-paused] .brand-band__toggle-icon {
+    border: solid transparent;
+    border-width: 6px 0 6px 10px;
+    border-inline-start-color: currentColor;
+  }
+
+  .brand-band__sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .brand-band__viewport {
+    min-block-size: calc(var(--tile-height) + .65rem);
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--stone) transparent;
+  }
+
+  .brand-band[data-marquee-active] .brand-band__viewport {
+    --edge-fade: clamp(1.15rem, 5vw, 4.35rem);
+    overflow: clip;
+    mask-image: linear-gradient(to right, transparent, #000 var(--edge-fade), #000 calc(100% - var(--edge-fade)), transparent);
+  }
+
+  .brand-band[data-marquee-active] .brand-band__viewport:focus-visible { mask-image: none; }
+
+  .brand-band__track, .brand-band__list {
+    display: flex;
+    width: max-content;
+  }
+
+  .brand-band__list {
+    flex: none;
+    gap: var(--tile-gap);
+    margin: 0;
+    padding: 0 var(--tile-gap) 0 0;
+    list-style: none;
+  }
+
+  .brand-band__tile {
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    width: clamp(7.65rem, 11vw, 10rem);
+    height: var(--tile-height);
+    place-items: center;
+    padding: .7rem clamp(.85rem, 1.5vw, 1.35rem);
+    border: 1px solid var(--rule);
+    color: var(--charcoal);
+    font-size: .94rem;
+    font-weight: 700;
+    line-height: 1.3;
+    text-align: center;
+  }
+
+  .brand-band__tile img {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    object-fit: contain;
+  }
+
+  @media (max-width: 38rem) {
+    .brand-band__header {
+      grid-template-areas: 'label control' 'title title';
+      grid-template-rows: minmax(44px, auto) auto;
+      gap: .2rem 1rem;
+    }
+    .brand-band h2 { text-wrap: pretty; }
+  }
+
+  @media (forced-colors: active) {
+    .brand-band[data-marquee-active] .brand-band__viewport { mask-image: none; }
+  }
+</style>

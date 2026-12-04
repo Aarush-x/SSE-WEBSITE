@@ -1,0 +1,74 @@
+---
+import '@fontsource/cormorant-garamond/latin-400.css';
+import '@fontsource/cormorant-garamond/latin-400-italic.css';
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { business } from '../data/business';
+
+interface Props {
+  title: string;
+  description: string;
+  noindex?: boolean;
+}
+
+const { title, description, noindex = false } = Astro.props;
+const pageTitle = `${title} | ${business.name}`;
+const canonical = !noindex && import.meta.env.PROD && Astro.site
+  ? new URL(Astro.url.pathname, Astro.site).href
+  : undefined;
+const { address, phone, email } = business.contact;
+const businessSchema = Astro.url.pathname === '/' ? {
+  '@context': 'https://schema.org',
+  '@type': 'LocalBusiness',
+  name: business.name,
+  foundingDate: String(business.founded),
+  telephone: phone,
+  email,
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: `${address.streetAddress}, ${address.neighborhood}`,
+    addressLocality: address.addressLocality,
+    postalCode: address.postalCode,
+    addressRegion: address.addressRegion,
+    addressCountry: address.addressCountry,
+  },
+  ...(canonical ? { url: canonical } : {}),
+} : null;
+---
+<!doctype html>
+<html lang="en-IN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#F7F4EB" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    {!canonical && <meta name="robots" content="noindex, nofollow" />}
+    {canonical && <link rel="canonical" href={canonical} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="en_IN" />
+    <meta property="og:site_name" content={business.name} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    {businessSchema && <script type="application/ld+json" set:html={JSON.stringify(businessSchema).replace(/</g, '\\u003c')} />}
+  </head>
+  <body>
+    <slot name="intro" />
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <Header />
+    <main id="main-content" tabindex="-1"><slot /></main>
+    <Footer />
+  </body>
+</html>
+
+<script>
+  import { startIntro } from '../motion/intro';
+
+  const introActive = startIntro();
+  void import('../motion/story').then(({ startStory }) => startStory(introActive)).catch(() => {
+    // The document remains readable when the optional scroll motion cannot load.
+  });
+</script>

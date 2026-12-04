@@ -1,0 +1,48 @@
+---
+interface Props {
+  rows: ReadonlyArray<{ label: string; detail: string }>;
+}
+const { rows } = Astro.props;
+---
+<dl class="editorial-rows">
+  {rows.map(({ label, detail }) => (
+    <div class="editorial-rows__item" data-motion-item>
+      <dt>{label}</dt>
+      <dd>{detail}</dd>
+    </div>
+  ))}
+</dl>
+
+<style>
+  .editorial-rows {
+    margin: 0;
+    border-top: 1px solid var(--rule);
+  }
+
+  .editorial-rows__item {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: .6rem clamp(1.25rem, 3vw, 3.5rem);
+    align-items: baseline;
+    padding-block: 1.25rem;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  dt {
+    font: 400 clamp(1.85rem, 2.8vw, 2.8rem)/1.04 var(--font-display);
+    letter-spacing: -.025em;
+  }
+
+  dd {
+    margin: 0;
+    color: var(--muted);
+    max-width: 48ch;
+  }
+
+  @media (max-width: 39rem) {
+    .editorial-rows__item {
+      grid-template-columns: 1fr;
+      padding-block: 1.05rem;
+    }
+  }
+</style>

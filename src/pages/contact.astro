@@ -1,0 +1,109 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { business, contactLinks } from '../data/business';
+
+const { address, phoneDisplay, email } = business.contact;
+---
+<Layout
+  title="Contact"
+  description="Contact Sri Sai Electricals by phone or email and get directions to our address in Mylapore, Chennai."
+>
+  <section class="section-space contact" aria-labelledby="contact-title" data-motion-section data-motion-hero>
+    <div class="container">
+      <h1 id="contact-title" data-motion-heading>Contact</h1>
+      <div class="contact__spread">
+        <div class="contact__location" data-motion-item>
+          <h2>{business.name}</h2>
+          <address>
+            {address.streetAddress}, {address.neighborhood},<br />
+            {address.addressLocality} – {address.postalCode}, {address.addressRegion}, {address.country}
+          </address>
+          <a
+            class="text-link contact__directions"
+            href={contactLinks.directions}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-description="Opens an address search in Google Maps in a new tab"
+          >
+            <span>Get directions</span> <span class="contact__arrow" aria-hidden="true">↗</span>
+          </a>
+        </div>
+        <dl class="contact__channels" data-motion-item>
+          <div>
+            <dt class="eyebrow">Email</dt>
+            <dd><a href={contactLinks.email}>{email}</a></dd>
+          </div>
+          <div>
+            <dt class="eyebrow">Phone</dt>
+            <dd><a href={contactLinks.phone}>{phoneDisplay}</a></dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .contact {
+    --section-space: clamp(3.6rem, 7.5vw, 7.5rem);
+  }
+  h1 {
+    margin-bottom: clamp(2.1rem, 4.8vw, 4.4rem);
+    font-size: clamp(4.15rem, 9vw, 8.4rem);
+  }
+  .contact__spread {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
+    gap: 0 clamp(1.7rem, 5vw, 5rem);
+    border-top: 1px solid var(--rule);
+    padding-top: clamp(1.6rem, 3vw, 2.8rem);
+  }
+  h2 { font-size: clamp(2.25rem, 4.4vw, 3.85rem); }
+  address {
+    margin-top: .85rem;
+    color: var(--muted);
+    font-style: normal;
+    line-height: 1.7;
+  }
+  .contact__directions { gap: .42rem; margin-top: .7rem; text-decoration: none; }
+  .contact__directions span:first-child {
+    text-decoration: underline 1px var(--brass-text);
+    text-underline-offset: .24em;
+  }
+  .contact__arrow {
+    color: var(--brass-text);
+    transition: transform .24s var(--ease);
+  }
+  .contact__directions:is(:hover, :focus-visible) .contact__arrow { transform: translate(.13em, -.13em); }
+  .contact__channels {
+    display: grid;
+    align-content: start;
+    gap: 1.2rem;
+    margin: 0;
+    padding-inline-start: clamp(1.65rem, 5vw, 5rem);
+    border-inline-start: 1px solid var(--rule);
+  }
+  .contact__channels dt { color: var(--brass-text); }
+  .contact__channels dd { margin: 0; }
+  .contact__channels a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: clamp(1.02rem, 1.6vw, 1.35rem);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+    text-decoration-color: var(--brass-text);
+    text-decoration-thickness: 1px;
+    transition: text-underline-offset .22s var(--ease);
+  }
+  .contact__channels a:hover { text-underline-offset: .41em; }
+  @media (max-width: 45rem) {
+    .contact__spread { grid-template-columns: 1fr; }
+    .contact__channels {
+      margin-top: 1.15rem;
+      padding: 1.35rem 0 0;
+      border-inline-start: 0;
+      border-top: 1px solid var(--rule);
+    }
+  }
+</style>

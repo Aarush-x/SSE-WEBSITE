@@ -1,0 +1,31 @@
+---
+import { business, navigation } from '../data/business';
+
+const currentPath = Astro.url.pathname.replace(/\/?$/, '/');
+---
+<header class="site-header">
+  <div class="container site-header__inner">
+    <a class="wordmark" href="/">{business.name}</a>
+
+    <nav class="primary-nav" aria-label="Main">
+      {navigation.map(({ label, href }) => (
+        <a href={href} aria-current={currentPath === href ? 'page' : undefined}>{label}</a>
+      ))}
+    </nav>
+
+    <details class="mobile-menu">
+      <summary>
+        Menu
+        <svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true">
+          <path class="menu-open" d="M2 6h14M2 12h14"/>
+          <path class="menu-close" d="m4 4 10 10M14 4 4 14"/>
+        </svg>
+      </summary>
+      <nav aria-label="Main">
+        {navigation.map(({ label, href }) => (
+          <a href={href} aria-current={currentPath === href ? 'page' : undefined}>{label}</a>
+        ))}
+      </nav>
+    </details>
+  </div>
+</header>
