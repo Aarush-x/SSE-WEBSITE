@@ -212,17 +212,19 @@ function animateExpertisePath(): void {
   const path = document.querySelector<SVGPathElement>('[data-story-path]');
   if (!path?.ownerSVGElement) return;
 
-  gsap.fromTo(path, {
-    strokeDasharray: '1 1',
-    strokeDashoffset: '1',
-  }, {
-    strokeDashoffset: '0',
-    ease: 'none',
+  const length = path.getTotalLength();
+  gsap.timeline({
     scrollTrigger: {
       trigger: path.ownerSVGElement,
-      start: 'top 90%',
-      end: 'bottom 48%',
-      scrub: 0.32,
+      start: 'top bottom',
+      end: 'bottom 35%',
+      scrub: 0.9,
     },
+  }).fromTo(path, {
+    strokeDasharray: `${length} ${length}`,
+    strokeDashoffset: length,
+  }, {
+    strokeDashoffset: 0,
+    ease: 'none',
   });
 }

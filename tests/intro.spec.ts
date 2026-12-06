@@ -144,14 +144,22 @@ test('native scroll advances the connected path and can reverse it', async ({ pa
   await visitOpening(page);
   await page.keyboard.press('Escape');
   const path = page.locator('[data-story-path]');
-  const readOffset = () => path.evaluate((element) => parseFloat(getComputedStyle(element).strokeDashoffset));
+  const remaining = () => path.evaluate((element: SVGPathElement) =>
+    parseFloat(getComputedStyle(element).strokeDashoffset) / element.getTotalLength(),
+  );
 
-  await expect.poll(readOffset).toBeGreaterThan(0.85);
+  await expect.poll(remaining).toBeGreaterThan(0.99);
+  const halfway = await path.evaluate((element: SVGPathElement) => {
+    const { top, bottom } = element.ownerSVGElement!.getBoundingClientRect();
+    return scrollY + (top + bottom - innerHeight * 1.35) / 2;
+  });
+  await page.evaluate((y) => window.scrollTo(0, y), halfway);
+  await expect.poll(async () => Math.abs((await remaining()) - 0.5)).toBeLessThan(0.05);
   await path.scrollIntoViewIfNeeded();
   await page.evaluate(() => window.scrollBy(0, innerHeight * 0.6));
-  await expect.poll(readOffset).toBeLessThan(0.1);
+  await expect.poll(remaining).toBeLessThan(0.01);
   await page.evaluate(() => window.scrollTo(0, 0));
-  await expect.poll(readOffset).toBeGreaterThan(0.85);
+  await expect.poll(remaining).toBeGreaterThan(0.99);
 });
 
 test('the legacy year staggers on scroll, reverses and settles for reduced motion', async ({ page }) => {
