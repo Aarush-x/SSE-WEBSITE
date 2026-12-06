@@ -29,3 +29,14 @@ const currentPath = Astro.url.pathname.replace(/\/?$/, '/');
     </details>
   </div>
 </header>
+
+<script>
+  const menu = document.querySelector<HTMLDetailsElement>('.mobile-menu');
+
+  window.addEventListener('pageshow', (event) => {
+    if (!event.persisted || !menu?.open) return;
+    const focusWasInMenu = menu.contains(document.activeElement);
+    menu.open = false;
+    if (focusWasInMenu) menu.querySelector('summary')?.focus({ preventScroll: true });
+  });
+</script>

@@ -1,51 +1,27 @@
-import { gsap } from 'gsap';
-
 const pixelsPerSecond = 38;
 
 export function startMarquee(): void {
-  let root: HTMLElement | null = null;
-  let dispose: (() => void) | undefined;
-
-  function unmount(): void {
-    dispose?.();
-    dispose = undefined;
-    root = null;
-  }
-
-  function mount(): void {
-    const next = document.querySelector<HTMLElement>('[data-brand-marquee]');
-    if (next === root) return;
-
-    unmount();
-    root = next;
-    if (root) dispose = connectMarquee(root);
-  }
-
-  document.addEventListener('astro:before-swap', unmount);
-  document.addEventListener('astro:page-load', mount);
-  window.addEventListener('pagehide', unmount);
-  window.addEventListener('pageshow', (event) => {
-    if (event.persisted) mount();
-  });
-  mount();
+  const root = document.querySelector<HTMLElement>('[data-brand-marquee]');
+  if (root) connectMarquee(root);
 }
 
-function connectMarquee(root: HTMLElement): (() => void) | undefined {
+function connectMarquee(root: HTMLElement): void {
   const viewport = root.querySelector<HTMLElement>('[data-marquee-viewport]');
   const track = root.querySelector<HTMLElement>('[data-marquee-track]');
   const original = root.querySelector<HTMLElement>('[data-marquee-list]');
   const button = root.querySelector<HTMLButtonElement>('[data-marquee-toggle]');
   const label = button?.querySelector<HTMLElement>('[data-marquee-label]');
-  if (!viewport || !track || !original || !button || !label) return;
+  if (!viewport || !track?.animate || !original || !button || !label) return;
 
   const controller = new AbortController();
   const { signal } = controller;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const copies: HTMLElement[] = [];
-  let tween: gsap.core.Tween | undefined;
+  let animation: Animation | undefined;
   let distance = 0;
   let frame = 0;
   let userPaused = false;
+  let pageHidden = false;
   let resumedWithToggleFocus = false;
   let hovered = false;
   let inView = !('IntersectionObserver' in window);
@@ -54,20 +30,23 @@ function connectMarquee(root: HTMLElement): (() => void) | undefined {
     const active = document.activeElement;
     const focused = viewport.contains(active)
       || (active === button && button.matches(':focus-visible') && !resumedWithToggleFocus);
-    tween?.paused(userPaused || hovered || focused || !inView || document.hidden);
+    if (!animation) return;
+    const paused = userPaused || hovered || focused || !inView || document.hidden || pageHidden;
+    if (paused && animation.playState !== 'paused') animation.pause();
+    if (!paused && animation.playState !== 'running') animation.play();
   };
 
   const restoreStatic = (): void => {
-    tween?.kill();
-    tween = undefined;
-    track.style.removeProperty('transform');
+    animation?.cancel();
+    animation = undefined;
     copies.splice(0).forEach((copy) => copy.remove());
     root.removeAttribute('data-marquee-active');
     button.hidden = true;
   };
 
   const rebuild = (): void => {
-    if (reducedMotion.matches || !viewport.clientWidth) {
+    const viewportWidth = viewport.clientWidth;
+    if (reducedMotion.matches || !viewportWidth) {
       restoreStatic();
       return;
     }
@@ -76,7 +55,7 @@ function connectMarquee(root: HTMLElement): (() => void) | undefined {
     const nextDistance = original.getBoundingClientRect().width;
     if (!nextDistance) return;
 
-    const copyCount = Math.ceil(viewport.clientWidth / nextDistance);
+    const copyCount = Math.ceil(viewportWidth / nextDistance);
     while (copies.length < copyCount) {
       const copy = original.cloneNode(true) as HTMLElement;
       copy.removeAttribute('data-marquee-list');
@@ -88,21 +67,22 @@ function connectMarquee(root: HTMLElement): (() => void) | undefined {
     }
     while (copies.length > copyCount) copies.pop()?.remove();
 
-    if (!tween || Math.abs(distance - nextDistance) > .1) {
-      const progress = tween?.progress() ?? (viewport.scrollLeft % nextDistance) / nextDistance;
-      tween?.kill();
-      tween = gsap.fromTo(track, { x: 0 }, {
-        x: -nextDistance,
-        duration: nextDistance / pixelsPerSecond,
-        ease: 'none',
-        repeat: -1,
-        paused: true,
-      });
-      tween.progress(progress);
+    if (!animation || Math.abs(distance - nextDistance) > .1) {
+      const milliseconds = typeof animation?.currentTime === 'number' ? animation.currentTime : null;
+      const duration = nextDistance * 1000 / pixelsPerSecond;
+      const progress = milliseconds === null
+        ? (viewport.scrollLeft % nextDistance) / nextDistance
+        : (milliseconds * pixelsPerSecond / 1000 % distance) / distance;
+      viewport.scrollLeft = 0;
+      animation?.cancel();
+      animation = track.animate(
+        [{ transform: 'translateX(0)' }, { transform: `translateX(${-nextDistance}px)` }],
+        { duration, iterations: Infinity },
+      );
+      animation.currentTime = progress * duration;
       distance = nextDistance;
     }
 
-    viewport.scrollLeft = 0;
     root.setAttribute('data-marquee-active', '');
     button.hidden = false;
     syncPlayback();
@@ -152,14 +132,12 @@ function connectMarquee(root: HTMLElement): (() => void) | undefined {
     if (event.target === button) resumedWithToggleFocus = false;
     queueMicrotask(syncPlayback);
   }, { signal });
-  original.addEventListener('load', schedule, { capture: true, signal });
   reducedMotion.addEventListener('change', schedule, { signal });
   document.addEventListener('visibilitychange', syncPlayback, { signal });
-  window.addEventListener('resize', schedule, { signal });
-  void document.fonts.ready.then(schedule);
+  if (!size) window.addEventListener('resize', schedule, { signal });
   schedule();
 
-  return () => {
+  const dispose = (): void => {
     controller.abort();
     window.cancelAnimationFrame(frame);
     visibility?.disconnect();
@@ -168,4 +146,19 @@ function connectMarquee(root: HTMLElement): (() => void) | undefined {
     root.removeAttribute('data-marquee-paused');
     label.textContent = 'Pause';
   };
+
+  window.addEventListener('pagehide', (event) => {
+    if (!event.persisted) {
+      dispose();
+      return;
+    }
+    pageHidden = true;
+    hovered = false;
+    syncPlayback();
+  }, { signal });
+  window.addEventListener('pageshow', (event) => {
+    if (!event.persisted) return;
+    pageHidden = false;
+    syncPlayback();
+  }, { signal });
 }

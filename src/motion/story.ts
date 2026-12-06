@@ -1,6 +1,5 @@
 import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { splitHeading } from './headings';
+import { hasSettledHeadingFonts, splitHeading } from './headings';
 
 const motionSections = '[data-motion-hero], [data-motion-section]';
 const motionAllowed = '(prefers-reduced-motion: no-preference)';
@@ -9,49 +8,77 @@ let initialized = false;
 export function startStory(introActive = false): void {
   if (initialized) return;
   initialized = true;
-  gsap.registerPlugin(ScrollTrigger);
 
-  let dispose = mountStory(introActive || Boolean(location.hash));
+  const played = new Set<HTMLElement>();
+  let dispose = mountStory(introActive || Boolean(location.hash), played);
   window.addEventListener('pagehide', () => dispose());
   window.addEventListener('pageshow', (event) => {
     if (event.persisted) {
       dispose();
-      dispose = mountStory(true);
+      dispose = mountStory(true, played);
     }
   });
 }
 
-function mountStory(skipHero: boolean): () => void {
+function mountStory(skipHero: boolean, played: Set<HTMLElement>): () => void {
+  const motion = gsap.matchMedia();
+  const controller = new AbortController();
+
+  motion.add(motionAllowed, () => {
+    const pending = new Set<() => void>();
+    const reveal = (section: HTMLElement): void => {
+      played.add(section);
+      revealSection(section, pending);
+    };
+    const observer = typeof IntersectionObserver === 'undefined' ? undefined : new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.intersectionRatio <= 0) continue;
+        const section = entry.target as HTMLElement;
+        observer?.unobserve(section);
+        reveal(section);
+      }
+    }, { threshold: 0.01 });
+
+    document.querySelectorAll<HTMLElement>(motionSections).forEach((section) => {
+      if (played.has(section)) return;
+      if (section.hasAttribute('data-motion-hero')) {
+        if (!skipHero && window.scrollY === 0) reveal(section);
+        return;
+      }
+      observer?.observe(section);
+    });
+
+    return () => {
+      observer?.disconnect();
+      pending.forEach((finish) => finish());
+    };
+  });
+
+  if (document.querySelector('[data-home-hero]')) {
+    void mountHomeScrollMotion(controller.signal);
+  }
+
+  return () => {
+    controller.abort();
+    motion.revert();
+  };
+}
+
+async function mountHomeScrollMotion(signal: AbortSignal): Promise<void> {
   const motion = gsap.matchMedia();
 
   try {
+    const { ScrollTrigger } = await import('gsap/ScrollTrigger');
+    if (signal.aborted) return;
+    signal.addEventListener('abort', () => motion.revert(), { once: true });
+    gsap.registerPlugin(ScrollTrigger);
+
     motion.add(motionAllowed, () => {
-      const pending = new Set<() => void>();
-      const controller = new AbortController();
-      document.querySelectorAll<HTMLElement>(motionSections).forEach((section) => {
-        if (section.hasAttribute('data-motion-hero')) {
-          if (!skipHero && window.scrollY === 0) revealSection(section, pending);
-          return;
-        }
-
-        ScrollTrigger.create({
-          trigger: section,
-          start: 'top 89%',
-          once: true,
-          onEnter: () => revealSection(section, pending),
-        });
-      });
-
       animateYear();
       animateExpertisePath();
       void document.fonts.ready.then(() => {
-        if (!controller.signal.aborted) ScrollTrigger.refresh();
+        if (!signal.aborted) ScrollTrigger.refresh();
       });
-
-      return () => {
-        controller.abort();
-        pending.forEach((finish) => finish());
-      };
     });
 
     motion.add(`${motionAllowed} and (min-width: 64rem)`, () => {
@@ -68,65 +95,81 @@ function mountStory(skipHero: boolean): () => void {
   } catch {
     motion.revert();
   }
-
-  return () => motion.revert();
 }
 
 function revealSection(section: HTMLElement, pending: Set<() => void>): void {
   const { top, bottom } = section.getBoundingClientRect();
-  if (bottom <= 0 || top >= window.innerHeight) return;
+  if (bottom <= 0 || top >= window.innerHeight || section.contains(document.activeElement)) return;
 
   const headings = ownElements(section, '[data-motion-heading]');
   const items = ownElements(section, '[data-motion-item]');
   if (!headings.length && !items.length) return;
 
   const controller = new AbortController();
-  const splits: ReturnType<typeof splitHeading>[] = [];
+  const splits: NonNullable<ReturnType<typeof splitHeading>>[] = [];
   let timer = 0;
   let animation: gsap.core.Timeline | undefined;
 
   const finish = (): void => {
+    if (controller.signal.aborted) return;
     pending.delete(finish);
     controller.abort();
     window.clearTimeout(timer);
-    animation?.revert();
-    splits.forEach((split) => split.revert());
+    try {
+      animation?.revert();
+    } finally {
+      splits.forEach((split) => split.revert());
+    }
+  };
+
+  const start = (): void => {
+    if (controller.signal.aborted || animation) return;
+    window.clearTimeout(timer);
+    timer = window.setTimeout(finish, 1050);
+
+    try {
+      document.fonts.addEventListener('loadingdone', finish, { signal: controller.signal });
+      animation = gsap.timeline({ paused: true, onComplete: finish });
+      for (const heading of headings) {
+        const split = splitHeading(heading);
+        if (!split) continue;
+        splits.push(split);
+        animation.from(split.lines, {
+          yPercent: 12,
+          duration: 0.56,
+          stagger: { amount: 0.1 },
+          ease: 'power3.out',
+        }, 0);
+      }
+      if (items.length) {
+        animation.from(items, {
+          y: 8,
+          opacity: 0.86,
+          duration: 0.44,
+          stagger: { amount: 0.13 },
+          ease: 'power3.out',
+        }, splits.length ? 0.12 : 0);
+      }
+      if (animation.duration()) animation.play(0);
+      else finish();
+    } catch {
+      finish();
+    }
   };
 
   pending.add(finish);
-  timer = window.setTimeout(finish, 1050);
+  const { signal } = controller;
+  window.addEventListener('resize', finish, { signal });
+  section.addEventListener('focusin', finish, { signal });
 
-  try {
-    const { signal } = controller;
-    window.addEventListener('resize', finish, { signal });
-    document.fonts.addEventListener('loadingdone', finish, { signal });
-    section.addEventListener('focusin', finish, { signal });
-
-    animation = gsap.timeline({ paused: true, onComplete: finish });
-    headings.forEach((heading) => {
-      const split = splitHeading(heading);
-      splits.push(split);
-      if (split.lines.length) {
-        animation?.fromTo(split.lines, { yPercent: 118 }, {
-          yPercent: 0,
-          duration: 0.60,
-          stagger: { amount: 0.15 },
-          ease: 'power4.out',
-        }, 0);
-      }
-    });
-    if (items.length) {
-      animation.from(items, {
-        y: 13,
-        opacity: 0.69,
-        duration: 0.48,
-        stagger: { amount: 0.16 },
-        ease: 'power3.out',
-      }, headings.length ? 0.23 : 0);
-    }
-    animation.play(0);
-  } catch {
-    finish();
+  if (headings.every(hasSettledHeadingFonts)) {
+    start();
+  } else {
+    // Keep native text visible while a requested display face is loading.
+    document.fonts.addEventListener('loadingdone', () => {
+      if (headings.every(hasSettledHeadingFonts)) start();
+    }, { once: true, signal });
+    timer = window.setTimeout(start, 120);
   }
 }
 

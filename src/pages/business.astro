@@ -13,13 +13,14 @@ const audiences = [
 ---
 <Layout
   title="Business & Wholesale Supply"
+  italicHeading
   description="Discuss product selection and bulk electrical supply for builders, contractors, commercial buyers and wholesale traders."
 >
   <section class="section-space surface-dark business-opening" data-motion-section data-motion-hero>
     <div class="container business-opening__grid">
       <div>
         <p class="eyebrow">For business</p>
-        <h1 data-motion-heading>Project and <em>trade supply.</em></h1>
+        <h1 data-motion-heading>Project and <br /><em>trade supply.</em></h1>
         <p class="business-lead" data-motion-item>We help project teams, commercial buyers and wholesale traders choose and source electrical goods in volume.</p>
         <a class="button" href="/contact/" data-motion-item>Discuss your project</a>
       </div>
@@ -59,10 +60,9 @@ const audiences = [
   .business-opening .eyebrow { color: var(--brass-light); }
   h1 {
     margin-block: .95rem 1.25rem;
-    max-width: 11ch;
+    max-inline-size: 5.25em;
     font-size: clamp(3.75rem, 7.6vw, 7.25rem);
   }
-  h1 em { display: block; }
   .business-lead { max-width: 42ch; color: var(--muted); }
   .business-opening .button { margin-top: 1.4rem; }
   .business-print { width: 100%; max-width: 40rem; justify-self: end; }

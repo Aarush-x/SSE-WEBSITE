@@ -5,6 +5,14 @@ async function position(track: Locator): Promise<number> {
   return track.evaluate((element) => new DOMMatrixReadOnly(getComputedStyle(element).transform).m41);
 }
 
+async function pausedPosition(track: Locator): Promise<number> {
+  await expect.poll(() => track.evaluate((element) => {
+    const [animation] = element.getAnimations();
+    return animation?.playState === 'paused' && !animation.pending;
+  })).toBe(true);
+  return position(track);
+}
+
 test('the portfolio moves on a continuous rail and responds to pause, resize and reduced motion', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/?marquee-test');
@@ -30,7 +38,7 @@ test('the portfolio moves on a continuous rail and responds to pause, resize and
   await expect(button).toHaveAccessibleName('Pause brand marquee');
   await button.click();
   await expect(button).toHaveAccessibleName('Resume brand marquee');
-  const paused = await position(track);
+  const paused = await pausedPosition(track);
   await page.waitForTimeout(180);
   expect(await position(track)).toBeCloseTo(paused, 1);
   await button.click();
@@ -38,12 +46,12 @@ test('the portfolio moves on a continuous rail and responds to pause, resize and
 
   const viewport = section.locator('[data-marquee-viewport]');
   await viewport.hover();
-  const hovered = await position(track);
+  const hovered = await pausedPosition(track);
   await page.waitForTimeout(180);
   expect(await position(track)).toBeCloseTo(hovered, 1);
   await page.mouse.move(0, 0);
   await viewport.focus();
-  const focused = await position(track);
+  const focused = await pausedPosition(track);
   await page.waitForTimeout(180);
   expect(await position(track)).toBeCloseTo(focused, 1);
 
@@ -59,8 +67,14 @@ test('the portfolio moves on a continuous rail and responds to pause, resize and
   expect(await viewport.evaluate((element) => element.scrollLeft)).toBeGreaterThan(0);
 });
 
-test('all twenty brands remain available when scripts fail', async ({ page }) => {
-  await page.route('**/_astro/*.js*', (route) => route.abort());
+test('all twenty brands remain available when scripts are blocked', async ({ page }) => {
+  await page.route((url) => url.pathname === '/', async (route) => {
+    const response = await route.fetch();
+    await route.fulfill({
+      response,
+      headers: { ...response.headers(), 'content-security-policy': "script-src 'none'" },
+    });
+  });
   await page.goto('/');
   const section = page.getByRole('region', { name: /quality begins with/i });
   await expect(section.getByRole('listitem')).toHaveCount(20);

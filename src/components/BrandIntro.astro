@@ -23,6 +23,15 @@ import { business } from '../data/business';
   <button class="brand-intro__skip" type="button" data-intro-skip>Skip intro</button>
 </div>
 
+<script>
+  import { startIntro } from '../motion/intro';
+
+  const introActive = startIntro();
+  void import('../motion/story')
+    .then(({ startStory }) => startStory(introActive))
+    .catch(() => { /* The static story remains available. */ });
+</script>
+
 <style>
   .brand-intro {
     position: fixed;

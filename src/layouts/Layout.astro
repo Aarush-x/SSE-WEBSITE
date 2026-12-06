@@ -1,18 +1,21 @@
 ---
-import '@fontsource/cormorant-garamond/latin-400.css';
-import '@fontsource/cormorant-garamond/latin-400-italic.css';
+import displayFont from '@fontsource/cormorant-garamond/files/cormorant-garamond-latin-400-normal.woff2?url';
+import italicFont from '@fontsource/cormorant-garamond/files/cormorant-garamond-latin-400-italic.woff2?url';
+import bodyFont from '@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2?url';
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import StoryMotion from '../components/StoryMotion.astro';
 import { business } from '../data/business';
 
 interface Props {
   title: string;
   description: string;
   noindex?: boolean;
+  italicHeading?: boolean;
 }
 
-const { title, description, noindex = false } = Astro.props;
+const { title, description, noindex = false, italicHeading = false } = Astro.props;
 const pageTitle = `${title} | ${business.name}`;
 const canonical = !noindex && import.meta.env.PROD && Astro.site
   ? new URL(Astro.url.pathname, Astro.site).href
@@ -41,7 +44,15 @@ const businessSchema = Astro.url.pathname === '/' ? {
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style is:inline>
+      @media (prefers-reduced-motion: no-preference) {
+        @view-transition { navigation: auto; }
+      }
+    </style>
     <meta name="theme-color" content="#F7F4EB" />
+    <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin="anonymous" />
+    {italicHeading && <link rel="preload" href={italicFont} as="font" type="font/woff2" crossorigin="anonymous" />}
+    <link rel="preload" href={bodyFont} as="font" type="font/woff2" crossorigin="anonymous" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
@@ -61,14 +72,6 @@ const businessSchema = Astro.url.pathname === '/' ? {
     <Header />
     <main id="main-content" tabindex="-1"><slot /></main>
     <Footer />
+    {!Astro.slots.has('intro') && <StoryMotion />}
   </body>
 </html>
-
-<script>
-  import { startIntro } from '../motion/intro';
-
-  const introActive = startIntro();
-  void import('../motion/story').then(({ startStory }) => startStory(introActive)).catch(() => {
-    // The document remains readable when the optional scroll motion cannot load.
-  });
-</script>

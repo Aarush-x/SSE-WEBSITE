@@ -3,7 +3,6 @@ import { splitHeading } from './headings';
 
 const sessionKey = 'sse:home-intro';
 const maxStartupDelay = 550;
-const maxVisibleDelay = 120;
 const hardTimeout = 5300;
 
 function markFirstHomeVisit(): boolean {
@@ -23,7 +22,7 @@ function isFreshLanding(): boolean {
 
   return navigation?.type === 'navigate'
     && now - navigation.responseStart < maxStartupDelay
-    && (!firstContentfulPaint || now - firstContentfulPaint.startTime < maxVisibleDelay)
+    && !firstContentfulPaint
     && document.visibilityState === 'visible'
     && !document.referrer.startsWith(`${location.origin}/`)
     && !location.search
@@ -33,7 +32,7 @@ function isFreshLanding(): boolean {
 
 export function startIntro(): boolean {
   const overlay = document.querySelector<HTMLElement>('[data-brand-intro]');
-  if (!overlay || location.pathname !== '/' || !markFirstHomeVisit()) return false;
+  if (!overlay || location.pathname !== '/') return false;
 
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
   if (motion.matches || !isFreshLanding()) return false;
@@ -44,13 +43,14 @@ export function startIntro(): boolean {
   const rule = overlay.querySelector('[data-intro-rule]');
   const date = overlay.querySelector('[data-intro-date]');
   const skip = overlay.querySelector<HTMLButtonElement>('[data-intro-skip]');
-  if (!homes || !families || !name || !rule || !date || !skip) return false;
+  if (!homes || !families || !name || !rule || !date || !skip || !markFirstHomeVisit()) return false;
 
   const controller = new AbortController();
   const { signal } = controller;
   const context = gsap.context(() => {}, overlay);
   let timer = 0;
   let finished = false;
+  let stopHeroReveal: (() => void) | undefined;
 
   const finish = (): void => {
     if (finished) return;
@@ -64,6 +64,7 @@ export function startIntro(): boolean {
     try {
       context.revert();
     } finally {
+      stopHeroReveal?.();
       if (restoreFocus) {
         document.querySelector<HTMLElement>('#main-content')?.focus({ preventScroll: true });
       }
@@ -114,18 +115,29 @@ export function startIntro(): boolean {
       if (heading) {
         timeline.call(() => {
           try {
-            context.add(() => {
-              const split = splitHeading(heading);
-              timeline.fromTo(split.lines, { yPercent: 118 }, {
-                yPercent: 0,
-                duration: 0.51,
-                stagger: { amount: 0.15 },
-                ease: 'power4.out',
-                immediateRender: false,
-              }, 4.26);
+            const split = splitHeading(heading);
+            if (!split) return;
+            let handoff: gsap.core.Tween | undefined;
+            stopHeroReveal = () => {
+              if (!stopHeroReveal) return;
+              stopHeroReveal = undefined;
+              try {
+                handoff?.revert();
+              } finally {
+                split.revert();
+              }
+            };
+            window.addEventListener('resize', stopHeroReveal, { once: true, signal });
+            document.fonts.addEventListener('loadingdone', stopHeroReveal, { once: true, signal });
+            handoff = gsap.fromTo(split.lines, { yPercent: 118 }, {
+              yPercent: 0,
+              duration: 0.51,
+              stagger: { amount: 0.15 },
+              ease: 'power4.out',
+              delay: 0.06,
             });
           } catch {
-            finish();
+            stopHeroReveal?.();
           }
         }, [], 4.20);
       }
