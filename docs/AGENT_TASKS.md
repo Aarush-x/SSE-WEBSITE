@@ -22,3 +22,13 @@ The independent reviewer captured the initial and final production build at desk
 - **Usage audit.** Find authentic artwork for Panasonic, Anchor by Panasonic, V-Guard, ELAC and Philips Lighting. Check manufacturer terms and independently sourced alternatives.
 
 Both assignments were read-only. Source and usage findings are recorded in [Brand assets](BRAND_ASSETS.md).
+
+## Performance and motion optimization
+
+The three specialists used the configured GPT-6.2 Sol high profiles.
+
+- **Frontend performance engineer.** Diagnose font and resource loading, layout shifts, and the Business heading rewrap using live Chromium evidence. Test calibrated fallbacks and the two-line treatment in isolation.
+- **GSAP specialist.** Diagnose heading masks, animation lifecycle, ScrollTrigger, the opening, and document transitions independently. After findings were consolidated, implement heading, story and intro changes in `src/motion/`.
+- **Independent QA engineer.** Capture the live baseline, then verify the integrated static build in Chromium. Test throttled rendering, frame-level heading and intro behavior, mouse, touch and keyboard navigation, back/forward cache restoration, and the marquee.
+
+Root integrated fonts and templates, document transitions, the marquee and regression tests. Measurements and release status are in the [performance report](PERFORMANCE_REPORT.md).
