@@ -1,5 +1,6 @@
 import { gsap } from 'gsap';
-import { hasSettledHeadingFonts, splitHeading } from './headings';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { splitHeading } from './headings';
 
 const motionSections = '[data-motion-hero], [data-motion-section]';
 const motionAllowed = '(prefers-reduced-motion: no-preference)';
@@ -8,6 +9,7 @@ let initialized = false;
 export function startStory(introActive = false): void {
   if (initialized) return;
   initialized = true;
+  gsap.registerPlugin(ScrollTrigger);
 
   const played = new Set<HTMLElement>();
   let dispose = mountStory(introActive || Boolean(location.hash), played);
@@ -30,71 +32,51 @@ function mountStory(skipHero: boolean, played: Set<HTMLElement>): () => void {
       played.add(section);
       revealSection(section, pending);
     };
-    const observer = typeof IntersectionObserver === 'undefined' ? undefined : new IntersectionObserver((entries) => {
-      for (const entry of entries) {
-        if (entry.intersectionRatio <= 0) continue;
-        const section = entry.target as HTMLElement;
-        observer?.unobserve(section);
-        reveal(section);
-      }
-    }, { threshold: 0.01 });
-
     document.querySelectorAll<HTMLElement>(motionSections).forEach((section) => {
       if (played.has(section)) return;
       if (section.hasAttribute('data-motion-hero')) {
         if (!skipHero && window.scrollY === 0) reveal(section);
         return;
       }
-      observer?.observe(section);
+      const trigger = ownElements(section, '[data-motion-heading], [data-motion-item]')[0];
+      if (trigger) {
+        ScrollTrigger.create({
+          trigger,
+          start: 'top 90%',
+          once: true,
+          onEnter: () => reveal(section),
+        });
+      }
     });
 
-    return () => {
-      observer?.disconnect();
-      pending.forEach((finish) => finish());
-    };
+    if (document.querySelector('[data-home-hero]')) {
+      animateYear();
+      animateExpertisePath();
+    }
+
+    void document.fonts.ready.then(() => {
+      if (!controller.signal.aborted && window.matchMedia(motionAllowed).matches) ScrollTrigger.refresh();
+    });
+
+    return () => pending.forEach((finish) => finish());
   });
 
-  if (document.querySelector('[data-home-hero]')) {
-    void mountHomeScrollMotion(controller.signal);
-  }
+  motion.add(`${motionAllowed} and (min-width: 64rem)`, () => {
+    const hero = document.querySelector('[data-home-hero]');
+    const drawing = hero?.querySelector('[data-hero-reveal] svg');
+    if (!hero || !drawing) return;
+
+    gsap.to(drawing, {
+      y: -14,
+      ease: 'none',
+      scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: 0.4 },
+    });
+  });
 
   return () => {
     controller.abort();
     motion.revert();
   };
-}
-
-async function mountHomeScrollMotion(signal: AbortSignal): Promise<void> {
-  const motion = gsap.matchMedia();
-
-  try {
-    const { ScrollTrigger } = await import('gsap/ScrollTrigger');
-    if (signal.aborted) return;
-    signal.addEventListener('abort', () => motion.revert(), { once: true });
-    gsap.registerPlugin(ScrollTrigger);
-
-    motion.add(motionAllowed, () => {
-      animateYear();
-      animateExpertisePath();
-      void document.fonts.ready.then(() => {
-        if (!signal.aborted) ScrollTrigger.refresh();
-      });
-    });
-
-    motion.add(`${motionAllowed} and (min-width: 64rem)`, () => {
-      const hero = document.querySelector('[data-home-hero]');
-      const drawing = hero?.querySelector('[data-hero-reveal] svg');
-      if (!hero || !drawing) return;
-
-      gsap.to(drawing, {
-        y: -14,
-        ease: 'none',
-        scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: 0.4 },
-      });
-    });
-  } catch {
-    motion.revert();
-  }
 }
 
 function revealSection(section: HTMLElement, pending: Set<() => void>): void {
@@ -122,54 +104,31 @@ function revealSection(section: HTMLElement, pending: Set<() => void>): void {
     }
   };
 
-  const start = (): void => {
-    if (controller.signal.aborted || animation) return;
-    window.clearTimeout(timer);
-    timer = window.setTimeout(finish, 1050);
-
-    try {
-      document.fonts.addEventListener('loadingdone', finish, { signal: controller.signal });
-      animation = gsap.timeline({ paused: true, onComplete: finish });
-      for (const heading of headings) {
-        const split = splitHeading(heading);
-        if (!split) continue;
-        splits.push(split);
-        animation.from(split.lines, {
-          yPercent: 12,
-          duration: 0.56,
-          stagger: { amount: 0.1 },
-          ease: 'power3.out',
-        }, 0);
-      }
-      if (items.length) {
-        animation.from(items, {
-          y: 8,
-          opacity: 0.86,
-          duration: 0.44,
-          stagger: { amount: 0.13 },
-          ease: 'power3.out',
-        }, splits.length ? 0.12 : 0);
-      }
-      if (animation.duration()) animation.play(0);
-      else finish();
-    } catch {
-      finish();
-    }
-  };
-
   pending.add(finish);
   const { signal } = controller;
   window.addEventListener('resize', finish, { signal });
   section.addEventListener('focusin', finish, { signal });
 
-  if (headings.every(hasSettledHeadingFonts)) {
-    start();
-  } else {
-    // Keep native text visible while a requested display face is loading.
-    document.fonts.addEventListener('loadingdone', () => {
-      if (headings.every(hasSettledHeadingFonts)) start();
-    }, { once: true, signal });
-    timer = window.setTimeout(start, 120);
+  try {
+    animation = gsap.timeline({ paused: true, onComplete: finish });
+    const timing = { duration: 0.9, stagger: 0.12, ease: 'power3.out' };
+    for (const heading of headings) {
+      const split = splitHeading(heading);
+      if (split) {
+        splits.push(split);
+        animation.from(split.lines, { ...timing, yPercent: 34, opacity: 0.45 }, 0);
+      } else {
+        animation.from(heading, { ...timing, y: 16, opacity: 0.6 }, 0);
+      }
+    }
+    if (splits.length) document.fonts.addEventListener('loadingdone', finish, { signal });
+    if (items.length) {
+      animation.from(items, { ...timing, y: 12, opacity: 0.65 }, headings.length ? 0.12 : 0);
+    }
+    timer = window.setTimeout(finish, animation.duration() * 1000 + 150);
+    animation.play(0);
+  } catch {
+    finish();
   }
 }
 
