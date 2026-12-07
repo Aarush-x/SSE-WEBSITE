@@ -23,6 +23,37 @@ import { business } from '../data/business';
   <button class="brand-intro__skip" type="button" data-intro-skip>Skip intro</button>
 </div>
 
+<script is:inline>
+  (() => {
+    const [entry] = performance.getEntriesByType('navigation');
+    const isLanding = entry?.type === 'navigate' && !document.referrer.startsWith(`${location.origin}/`);
+    if ((!isLanding && entry?.type !== 'reload') || location.search || location.hash
+      || document.visibilityState !== 'visible' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    // Reserve the opening before first paint while the GSAP module loads.
+    const overlay = document.querySelector('[data-brand-intro]');
+    overlay.setAttribute('data-intro-pending', '');
+    overlay.hidden = false;
+    const controller = new AbortController();
+    const { signal } = controller;
+    const release = () => {
+      controller.abort();
+      if (!overlay.hasAttribute('data-intro-pending')) return;
+
+      const restoreFocus = overlay.contains(document.activeElement);
+      overlay.hidden = true;
+      overlay.removeAttribute('data-intro-pending');
+      if (restoreFocus) document.querySelector('#main-content')?.focus({ preventScroll: true });
+    };
+    overlay.querySelector('[data-intro-skip]').addEventListener('click', release, { signal });
+    window.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && overlay.hasAttribute('data-intro-pending')) release();
+    }, { signal });
+    window.addEventListener('pagehide', release, { signal });
+    window.setTimeout(release, 1500);
+  })();
+</script>
+
 <script>
   import { startIntro } from '../motion/intro';
 
@@ -46,6 +77,12 @@ import { business } from '../data/business';
   }
 
   .brand-intro[hidden] { display: none; }
+
+  .brand-intro[data-intro-pending] {
+    animation: intro-startup-fail-open 1.5s step-end forwards;
+  }
+
+  .brand-intro[data-intro-pending] .brand-intro__stage { visibility: hidden; }
 
   .brand-intro__stage {
     display: grid;
@@ -103,6 +140,10 @@ import { business } from '../data/business';
   .brand-intro__skip:focus-visible { opacity: 1 !important; }
 
   @keyframes intro-fail-open {
+    to { visibility: hidden; }
+  }
+
+  @keyframes intro-startup-fail-open {
     to { visibility: hidden; }
   }
 

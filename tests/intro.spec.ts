@@ -9,7 +9,7 @@ async function visitOpening(page: Page): Promise<void> {
   await expect(page.locator(overlaySelector)).toBeVisible();
 }
 
-test('first visit holds each line and releases the hero in about five seconds', async ({ page }) => {
+test('the intro holds each line, releases the hero and replays on refresh', async ({ page }) => {
   await page.addInitScript(() => {
     const opening: OpeningEvidence = { frames: [], start: 0, end: 0, clearAtHandoff: null };
     Object.assign(window, { opening });
@@ -63,7 +63,8 @@ test('first visit holds each line and releases the hero in about five seconds', 
   expect(result!.end - result!.start).toBeLessThan(5500);
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   await page.reload();
-  await expect(page.locator(overlaySelector)).toBeHidden();
+  await expect(page.locator(overlaySelector)).toBeVisible();
+  await expect(page.locator('[data-intro-line="homes"]')).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, 0)');
 });
 
 test('keyboard skip immediately transfers focus to the page', async ({ page }) => {
@@ -211,13 +212,14 @@ test('script failure exposes the static home and its project link', async ({ pag
   await expect(page).toHaveURL(/\/contact\/$/);
 });
 
-test('storage exceptions fail open', async ({ page }) => {
+test('the intro plays when session storage is unavailable', async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(window, 'sessionStorage', {
       get() { throw new DOMException('Storage denied for QA', 'SecurityError'); },
     });
   });
-  await page.goto('/');
+  await visitOpening(page);
+  await page.keyboard.press('Escape');
   await expect(page.locator(overlaySelector)).toBeHidden();
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 });

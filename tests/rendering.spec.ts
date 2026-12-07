@@ -33,7 +33,7 @@ for (const width of [390, 1440]) {
   });
 }
 
-test('a late intro script cannot cover a hero that has already painted', async ({ page }) => {
+test('the opening covers the first paint while the intro module loads', async ({ page }) => {
   let releaseIntro!: () => void;
   const introMayLoad = new Promise<void>((resolve) => { releaseIntro = resolve; });
   await page.route('**/BrandIntro*.js', async (route) => {
@@ -44,10 +44,16 @@ test('a late intro script cannot cover a hero that has already painted', async (
   try {
     await page.goto('/', { waitUntil: 'commit' });
     await page.waitForFunction(() => performance.getEntriesByName('first-contentful-paint').length > 0);
+    const overlay = page.locator('[data-brand-intro]');
+    await expect(overlay).toHaveAttribute('data-intro-pending', '');
+    await expect(overlay).toBeVisible();
+    await expect(overlay.locator('[data-intro-stage]')).toBeHidden();
+    await page.waitForFunction(() => performance.now() >= 700);
     releaseIntro();
     await page.waitForLoadState('load');
-    await expect(page.locator('[data-brand-intro]')).toBeHidden();
-    expect(await page.evaluate(() => sessionStorage.getItem('sse:home-intro'))).toBeNull();
+    await expect(overlay).not.toHaveAttribute('data-intro-pending', '');
+    await expect(overlay).not.toHaveAttribute('hidden', '');
+    await expect(overlay).toBeVisible();
   } finally {
     releaseIntro();
   }

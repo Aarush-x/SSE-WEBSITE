@@ -1,41 +1,16 @@
 import { gsap } from 'gsap';
 import { splitHeading } from './headings';
 
-const sessionKey = 'sse:home-intro';
-const maxStartupDelay = 550;
 const hardTimeout = 5300;
-
-function markFirstHomeVisit(): boolean {
-  try {
-    if (sessionStorage.getItem(sessionKey) !== null) return false;
-    sessionStorage.setItem(sessionKey, 'seen');
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-function isFreshLanding(): boolean {
-  const [navigation] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[];
-  const [firstContentfulPaint] = performance.getEntriesByName('first-contentful-paint', 'paint');
-  const now = performance.now();
-
-  return navigation?.type === 'navigate'
-    && now - navigation.responseStart < maxStartupDelay
-    && !firstContentfulPaint
-    && document.visibilityState === 'visible'
-    && !document.referrer.startsWith(`${location.origin}/`)
-    && !location.search
-    && !location.hash
-    && window.scrollY === 0;
-}
 
 export function startIntro(): boolean {
   const overlay = document.querySelector<HTMLElement>('[data-brand-intro]');
-  if (!overlay || location.pathname !== '/') return false;
+  if (!overlay?.hasAttribute('data-intro-pending')) return false;
+  overlay.hidden = true;
+  overlay.removeAttribute('data-intro-pending');
 
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  if (motion.matches || !isFreshLanding()) return false;
+  if (motion.matches || document.visibilityState !== 'visible' || window.scrollY !== 0) return false;
 
   const homes = overlay.querySelector('[data-intro-line="homes"]');
   const families = overlay.querySelector('[data-intro-line="families"]');
@@ -43,7 +18,7 @@ export function startIntro(): boolean {
   const rule = overlay.querySelector('[data-intro-rule]');
   const date = overlay.querySelector('[data-intro-date]');
   const skip = overlay.querySelector<HTMLButtonElement>('[data-intro-skip]');
-  if (!homes || !families || !name || !rule || !date || !skip || !markFirstHomeVisit()) return false;
+  if (!homes || !families || !name || !rule || !date || !skip) return false;
 
   const controller = new AbortController();
   const { signal } = controller;
