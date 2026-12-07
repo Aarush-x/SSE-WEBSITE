@@ -212,6 +212,16 @@ p + p { margin-top: .9em; }
   letter-spacing: -.035em;
   text-decoration: none;
 }
+.site-header__wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.site-header__logo {
+  flex: none;
+  width: auto;
+  height: 34px;
+}
 .primary-nav {
   display: flex;
   align-items: center;
@@ -315,6 +325,7 @@ p + p { margin-top: .9em; }
 
 @media (max-width: 51rem) {
   .site-header__inner { min-height: 4.15rem; }
+  .site-header__logo { height: 28px; }
   .primary-nav { display: none; }
   .mobile-menu { display: block; }
 }

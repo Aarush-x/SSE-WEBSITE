@@ -5,7 +5,10 @@ const currentPath = Astro.url.pathname.replace(/\/?$/, '/');
 ---
 <header class="site-header">
   <div class="container site-header__inner">
-    <a class="wordmark" href="/">{business.name}</a>
+    <a class="wordmark site-header__wordmark" href="/">
+      <img class="site-header__logo" src="/images/sse-logo.webp" alt="" width="102" height="102" />
+      {business.name}
+    </a>
 
     <nav class="primary-nav" aria-label="Main">
       {navigation.map(({ label, href }) => (

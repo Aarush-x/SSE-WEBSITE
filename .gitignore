@@ -18,6 +18,7 @@ secrets.json
 *.p12
 *.pfx
 private-assets/
+/reference-assets/
 local-notes/
 tmp/
 *.tmp
